@@ -3,7 +3,7 @@
 // Primitivas de formulario con soporte de error por campo (formato común §6.1).
 import type { ReactNode } from "react";
 import { useRef, useState } from "react";
-import { Upload } from "lucide-react";
+import { Eye, EyeOff, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Checkbox as UiCheckbox } from "@/components/ui/checkbox";
 import { Input as UiInput } from "@/components/ui/input";
@@ -58,6 +58,16 @@ export function Input({
   placeholder?: string;
   error?: string;
 }) {
+  if (type === "password") {
+    return (
+      <InputClave
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        error={error}
+      />
+    );
+  }
   return (
     <UiInput
       type={type}
@@ -67,6 +77,41 @@ export function Input({
       onValueChange={onChange}
       className="h-auto rounded-[var(--radius-panel)] bg-surface px-3.5 py-2.5"
     />
+  );
+}
+
+function InputClave({
+  value,
+  onChange,
+  placeholder,
+  error,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  error?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="relative">
+      <UiInput
+        type={visible ? "text" : "password"}
+        value={value}
+        placeholder={placeholder}
+        aria-invalid={!!error || undefined}
+        onValueChange={onChange}
+        className="h-auto rounded-[var(--radius-panel)] bg-surface px-3.5 py-2.5 pr-11"
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((v) => !v)}
+        aria-label={visible ? "Ocultar contraseña" : "Ver contraseña"}
+        aria-pressed={visible}
+        className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-full text-ink-soft hover:bg-surface-muted hover:text-ink"
+      >
+        {visible ? <EyeOff size={16} /> : <Eye size={16} />}
+      </button>
+    </div>
   );
 }
 
